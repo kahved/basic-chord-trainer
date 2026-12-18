@@ -2,7 +2,7 @@
 <html lang="tr">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <title>Chord Trainer</title>
         <style>
             * {
@@ -43,19 +43,36 @@
             summary:focus-visible {
                 outline: 3px solid #93c5fd;
             }
-            .bar {
+            .player-dock {
                 position: fixed;
                 z-index: 10;
-                top: 0;
+                bottom: 0;
                 inset-inline: 0;
-                background: white;
-                border-bottom: 1px solid #dbe2ed;
-                box-shadow: 0 5px 22px #172b5020;
-                padding: 10px;
-                display: flex;
-                align-items: end;
-                gap: 8px;
-                flex-wrap: wrap;
+            }
+            .dock-card {
+                background: linear-gradient(110deg, #dceeff, #ede4ff 52%, #ffe1ed);
+                border-top: 1px solid #dbe2ed;
+                box-shadow: 0 -5px 22px #172b5020;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+            }
+            .dock-settings {
+                position: relative;
+                z-index: 1;
+                background: #fed7aa;
+                border-radius: 12px 12px 0 0;
+            }
+            body { padding-bottom: var(--dock-height, 128px); }
+            .player-dock .session-unit {
+                max-width: 768px;
+                margin-inline: auto;
+                margin-bottom: 0;
+                padding-inline: 10px;
+            }
+            .bar {
+                display: grid;
+                grid-template-columns: minmax(0, 748px);
+                justify-content: center;
+                padding-inline: 10px;
             }
             .field {
                 display: grid;
@@ -145,53 +162,51 @@
                 font-size: 12px;
             }
             main {
-                max-width: 768px;
+                max-width: 1080px;
                 margin: auto;
-                padding: 100px 12px 24px;
+                padding: max(12px, env(safe-area-inset-top, 0px)) 12px 24px;
             }
             .session-unit {
                 --session-bg: #fff;
                 --session-edge: #dbe2ed;
-                margin-bottom: 16px;
-            }
-            .session {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                align-items: center;
-                gap: 8px;
-                margin: 0;
-                padding: 12px;
-                background: var(--session-bg);
-                border: 1px solid var(--session-edge);
-                border-radius: 12px;
+                --track: #64748b;
+                --accent: #2563eb;
             }
             .timer {
-                justify-self: end;
-                font-size: 23px;
-                font-weight: 650;
+                justify-self: start;
+                min-width: 5ch;
+                font-size: clamp(12px, 3.6vw, 17px);
+                font-weight: 750;
+                text-align: center;
                 font-variant-numeric: tabular-nums;
             }
+            .timer[data-countdown] { color: var(--accent); font-size: 22px; min-width: 0; justify-self: center; }
             .progress {
+                position: fixed;
+                z-index: 11;
+                top: 0;
+                inset-inline: 0;
                 height: 4px;
                 background: #dbe2ed;
-                border-radius: 4px;
                 overflow: hidden;
             }
+            [data-theme="dark"] .progress { background: #455571; }
             .progress div {
                 height: 100%;
                 background: #2563eb;
                 width: 100%;
             }
-            .session-chords {
-                font-size: 11px;
-                font-weight: 700;
-                color: #234776;
-                font-variant-numeric: tabular-nums;
-            }
             .cards {
-                display: grid;
-                grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-                gap: 8px;
+                --gap: 8px;
+                --available: calc(100dvh - var(--dock-height, 128px) - 42px);
+                --diagram: clamp(66px, calc((var(--available) / var(--rows) - 60px) * 150 / 154), 290px);
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: var(--gap);
+                width: 100%;
+                max-width: calc((var(--diagram) + 28px) * var(--cols) - var(--gap));
+                margin-inline: auto;
             }
             .chord {
                 background: white;
@@ -218,7 +233,9 @@
             }
             .cards .chord {
                 position: relative;
+                flex: 0 0 calc((100% + var(--gap)) / var(--cols) - var(--gap));
             }
+            .cards .chord svg, .cards .placeholder { width: 100%; max-width: var(--diagram); aspect-ratio: 150 / 154; margin: auto; }
             .cards .slot {
                 position: absolute;
                 top: 5px;
@@ -226,21 +243,6 @@
                 font-size: 10px;
                 font-weight: 700;
                 line-height: 1;
-                color: #64748b;
-            }
-            .extras {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                margin-top: 18px;
-                flex-wrap: wrap;
-            }
-            .extras label {
-                display: flex;
-                align-items: center;
-                gap: 5px;
-            }
-            .extras input {
                 accent-color: #2563eb;
             }
             #message {
@@ -250,11 +252,8 @@
             }
             @media (max-width: 550px) {
                 .cards {
-                    grid-template-columns: repeat(
-                        min(2, var(--cols, 4)),
-                        minmax(0, 1fr)
-                    );
-                    gap: 5px;
+                    --gap: 5px;
+                    --diagram: clamp(60px, calc((var(--available) / var(--rows) - 40px) * 150 / 154), 200px);
                 }
                 .cards .chord {
                     padding-block: 4px;
@@ -263,37 +262,21 @@
                     font-size: 17px;
                     line-height: 1.15;
                 }
-                .cards .chord svg {
-                    max-width: clamp(48px, calc((100dvh - var(--bar-height, 150px) - 240px) / 2), 105px);
-                }
                 .dropdown {
                     right: auto;
                     left: 0;
-                }
-                .bar {
-                    gap: 6px;
                 }
                 .field select {
                     max-width: 105px;
                 }
             }
 
-            .bar {
-                display: grid;
-                grid-template-columns: minmax(0, 748px);
-                justify-content: center;
-                gap: 8px;
-            }
             .bar-row {
                 display: flex;
                 align-items: end;
                 justify-content: center;
                 gap: 8px;
                 flex-wrap: wrap;
-            }
-            .bar-actions {
-                align-items: center;
-                flex-wrap: nowrap;
             }
             .bar-pool {
                 display: flex;
@@ -342,13 +325,13 @@
             }
             .pool-details {
                 position: absolute;
-                top: calc(100% + 4px);
+                bottom: calc(100% + 4px);
                 inset-inline: 0;
                 display: grid;
                 grid-template-columns: repeat(7, minmax(44px, 1fr));
                 grid-template-rows: repeat(2, auto);
                 gap: 6px;
-                max-height: max(80px, calc(100dvh - var(--bar-height, 240px) - 24px));
+                max-height: max(80px, calc(100dvh - var(--dock-height, 128px) - 24px));
                 overflow: auto;
                 background: white;
                 border: 1px solid #dbe2ed;
@@ -400,41 +383,12 @@
                 min-height: 44px;
                 padding-inline: 0;
             }
-            .extras {
-                margin: 0;
-                justify-content: center;
-                gap: 20px;
-                font-size: 14px;
-            }
-            .extras input[type="range"] {
-                width: clamp(48px, 20vw, 110px);
-                min-height: 44px;
-                margin: 0;
-            }
-            .extras label {
-                gap: 6px;
-                min-height: 44px;
-            }
-            .extras input[type="checkbox"] {
-                width: 20px;
-                height: 20px;
-                margin: 0;
-            }
             .dropdown {
                 z-index: 20;
                 left: 0;
                 right: auto;
             }
             @media (max-width: 620px) {
-                .bar-actions button > span,
-                .extras label > span {
-                    position: absolute;
-                    width: 1px;
-                    height: 1px;
-                    overflow: hidden;
-                    clip-path: inset(50%);
-                    white-space: nowrap;
-                }
                 .bar-pool {
                     display: grid;
                     grid-template-columns: minmax(0, 1fr) auto;
@@ -457,16 +411,6 @@
             @media (max-width: 550px) {
                 .bar-row {
                     gap: 5px;
-                }
-                .bar-actions button {
-                    padding-inline: 6px;
-                }
-                .extras {
-                    gap: 6px;
-                    font-size: 12px;
-                }
-                .extras label {
-                    gap: 4px;
                 }
                 .dropdown {
                     position: fixed;
@@ -499,80 +443,62 @@
                 margin: 0;
             }
             .session-controls {
-                position: relative;
+                --size: clamp(36px, 9vw, 44px);
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                gap: 8px;
-                width: fit-content;
-                margin: -1px auto 0;
-                padding: 4px 14px 9px;
+                gap: clamp(2px, 1vw, 8px);
+                padding: 5px clamp(4px, 1vw, 12px);
                 border: 1px solid var(--session-edge);
-                border-top: 0;
-                border-radius: 0 0 24px 24px;
-                background: var(--session-bg);
+                border-radius: 32px;
+                background: linear-gradient(to right, var(--session-bg) calc(var(--remaining, 100%) - 2%), transparent calc(var(--remaining, 100%) + 2%));
             }
-            .session-controls::before,
-            .session-controls::after {
-                content: "";
-                position: absolute;
-                top: 0;
-                width: 16px;
-                height: 16px;
-                pointer-events: none;
-                background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0H16V16C16 7.16 8.84 0 0 0Z' fill='%23fff'/%3E%3Cpath d='M0 .5C8.56 .5 15.5 7.44 15.5 16' fill='none' stroke='%23dbe2ed'/%3E%3C/svg%3E") no-repeat;
+            .practice-hint { text-align: center; margin: 14px 0; animation: hint-bounce 1.8s ease-in-out infinite; }
+            @keyframes hint-bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-4px); }
             }
-            .session-controls::before {
-                right: calc(100% - 1px);
-            }
-            .session-controls::after {
-                left: calc(100% - 1px);
-                transform: scaleX(-1);
+            @media (prefers-reduced-motion: reduce) {
+                .practice-hint { animation: none; }
             }
             .session-controls button {
                 display: grid;
                 place-items: center;
-                width: 44px;
-                height: 44px;
+                flex: none;
+                width: var(--size);
+                height: var(--size);
                 padding: 0;
                 border-radius: 50%;
-                font-size: 18px;
             }
+            .session-controls svg { width: 52%; height: 52%; fill: currentColor; }
+            #pause:not(.paused) .resume-icon, #pause.paused .pause-icon { display: none; }
+            .volume-control { position: relative; }
+            #volumeToggle { display: none; }
             #volume {
-                width: clamp(64px, 21vw, 116px);
-                height: 44px;
-                margin: 0 0 0 4px;
-                accent-color: #2563eb;
+                appearance: none;
+                display: block;
+                background: transparent;
+                width: clamp(84px, 16vw, 116px);
+                height: 40px;
+                margin: 0 4px;
+                cursor: pointer;
             }
-            #volume::-webkit-slider-runnable-track {
-                height: 14px;
-                border-radius: 999px;
-                background: #cbd5e1;
+            #volume::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; background: var(--track); }
+            #volume::-moz-range-track { height: 5px; border-radius: 5px; background: var(--track); }
+            #volume::-webkit-slider-thumb {
+                appearance: none;
+                width: 16px; height: 16px; margin-top: -5.5px;
+                border-radius: 50%; background: var(--accent);
             }
-            #volume::-webkit-slider-thumb { margin-top: -1px; }
-            #volume::-moz-range-track {
-                height: 14px;
-                border-radius: 999px;
-                background: #cbd5e1;
+            #volume::-moz-range-thumb {
+                width: 16px; height: 16px; border: 0;
+                border-radius: 50%; background: var(--accent);
             }
-            .session-progress {
-                display: grid;
-                grid-template-columns: auto minmax(0, 1fr);
-                align-items: center;
-                gap: 10px;
-            }
-            .session-options, .session-options label {
+            .settings-preferences, .settings-preferences label {
                 display: flex;
                 align-items: center;
-                gap: 4px;
-                font-size: 11px;
-                color: #475569;
+                gap: 8px;
             }
-            .session-options { justify-content: space-between; gap: 8px; }
-            .session-options label { flex-shrink: 0; }
-            .session-hint { min-width: 0; }
-            .session-chords:empty { display: none; }
-            .session-chords:not(:empty) + .session-hint { display: none; }
+            .settings-preferences { flex-wrap: wrap; }
             @media (max-width: 620px) {
                 .bar-settings {
                     display: grid;
@@ -615,47 +541,28 @@
                     font-size: 12px;
                 }
             }
-            .header-content:not([hidden]) { display: contents; }
-            .header-toggle {
-                width: 100%;
-                min-height: 28px;
-                padding: 2px 8px;
-                font-size: 12px;
-            }
-            .bar[data-collapsed] { padding-block: 3px; }
-            .header-toggle {
-                display: flex;
-                align-items: center;
-                justify-content: center;
+            .header-content:not([hidden]) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                padding-block: 10px 4px;
                 gap: 8px;
-                width: 100%;
-                justify-self: center;
-                min-height: 32px;
-                padding-inline: 14px;
-                border: 1px solid #d7e3f3;
-                border-radius: 999px;
-                background: #f4f8ff;
-                color: #234776;
+            }
+            #headerToggle {
+                display: grid;
+                grid-template-columns: 1fr 18px 1fr;
+                align-items: center;
+                height: 40px;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font-size: 13px;
                 font-weight: 700;
-                cursor: pointer;
             }
-            .header-toggle[aria-expanded="false"] {
-                width: 100%;
-                background: transparent;
-                border-color: transparent;
-                font-size: 14px;
-                font-weight: 800;
-            }
-            .header-toggle:hover { background: #dceaff; }
-            .header-toggle[aria-expanded="false"]:hover {
-                background: transparent;
-                color: #1d4ed8;
-            }
-            .header-chevron {
-                flex: none;
-                transform: rotate(180deg);
-            }
-            .header-toggle[aria-expanded="false"] .header-chevron { transform: none; }
+            #headerToggleLabel { grid-column: 1 / -1; grid-row: 1; }
+            .header-chevron { grid-column: 2; grid-row: 1; translate: -80px 0; }
+            #headerToggle[aria-expanded="false"] .header-chevron { transform: rotate(180deg); }
+            #headerToggle:hover { background: #0000000a; }
             .setting-picker { position: relative; min-width: 0; }
             .bar-settings .setting-trigger {
                 width: 100%;
@@ -665,7 +572,7 @@
             }
             .setting-options {
                 position: absolute;
-                inset-block-start: calc(100% + 4px);
+                inset-block-end: calc(100% + 4px);
                 inset-inline-end: 0;
                 z-index: 2;
                 min-width: max(100%, 88px);
@@ -686,9 +593,9 @@
             }
             .setting-options button[aria-pressed="true"] { background: #dbeafe; }
             .bpm-stepper button { touch-action: none; user-select: none; }
-            .session { padding: 6px 10px; gap: 4px; }
             #main {
                 min-height: 100dvh;
+                padding-bottom: calc(var(--dock-height, 128px) + 10px);
                 display: flex;
                 flex-direction: column;
             }
@@ -706,10 +613,58 @@
             }
             .catalog-cue svg { display: block; }
             .catalog-cue[hidden] { display: none; }
-            .catalog-mini, .catalog-cue[data-compact] .catalog-brace,
-            .catalog-cue[data-compact] .catalog-cue-label { display: none; }
-            .catalog-cue[data-compact] .catalog-mini { display: block; }
-            .catalog-cue:not([data-compact]) .catalog-brace {
+            .player-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; padding-block: 4px; }
+            .player-row .catalog-cue { justify-self: end; margin: 0; padding: 4px; min-height: 40px; font-size: 12px; }
+            .player-row .catalog-brace { width: 42px; height: 12px; }
+            @media (max-width: 560px) {
+                #volumeToggle { display: grid; }
+                #volumePanel {
+                    display: none;
+                    position: absolute;
+                    bottom: calc(100% + 10px);
+                    right: 0;
+                    z-index: 2;
+                    background: var(--session-bg);
+                    border: 1px solid var(--session-edge);
+                    box-shadow: 0 3px 12px #0002;
+                    padding: 0 10px;
+                    border-radius: 14px;
+                }
+                #volumeToggle[aria-expanded="true"] + #volumePanel { display: block; }
+                #volume { width: 140px; }
+                .player-row .catalog-brace, .catalog-cue-label { display: none; }
+                .player-row .catalog-cue .catalog-mini { display: block; }
+            }
+            @media (max-width: 355px) {
+                .player-dock .session-unit { padding-inline: 4px; }
+                .session-controls { gap: 2px; padding-inline: 2px; }
+            }
+            :root[data-theme="dark"] { color-scheme: dark; }
+            [data-theme="dark"] body {
+                background: #101827;
+                color: #e5edf9;
+            }
+            [data-theme="dark"] .dock-card {
+                background: linear-gradient(110deg, #203a59, #34294e 52%, #49283f);
+                border-color: #455571;
+            }
+            [data-theme="dark"] .session-unit {
+                --session-bg: #1d293c;
+                --session-edge: #455571;
+                --accent: #93c5fd;
+                --track: #94a3b8;
+            }
+            [data-theme="dark"] .dock-settings { background: #7c3515; }
+            [data-theme="dark"] :is(.chord, .pool-details, .setting-options, .catalog-preview, button, select, input[type="number"]) {
+                background: #1d293c; color: #e5edf9; border-color: #455571;
+            }
+            [data-theme="dark"] :is(.slot, .pool-label, .catalog-cue, #message) { color: #c6d5ef; }
+            [data-theme="dark"] :is(.chord.active, .primary, .setting-options button[aria-pressed="true"]) { background: #274c85; color: #fff; border-color: #82aaff; }
+            [data-theme="dark"] .chord.off, [data-theme="dark"] .note.off { opacity: .55; }
+            [data-theme="dark"] :is(.chord, .catalog-preview) svg { filter: invert(1) hue-rotate(180deg); }
+            .player-row #catalogCue { background: transparent; }
+            .catalog-cue .catalog-mini { display: none; }
+            .catalog-brace {
                 animation: catalog-nudge 1.6s ease-in-out infinite;
             }
             @keyframes catalog-nudge {
@@ -723,7 +678,7 @@
                 max-width: 768px;
                 margin: auto;
                 padding: 14px 10px 12px;
-                scroll-margin-top: calc(var(--bar-height, 160px) + 6px);
+                scroll-margin-top: 6px;
             }
             .catalog h2 { margin: 0 0 8px; font-size: 18px; }
             .catalog-grid {
@@ -755,7 +710,8 @@
         </style>
     </head>
     <body>
-        <header class="bar" id="bar">
+        <div class="player-dock" id="playerDock">
+        <header class="bar dock-settings" id="bar">
           <div class="header-content" id="headerContent">
             <div class="bar-row bar-settings">
                 <div class="field">
@@ -804,41 +760,55 @@
                 <button type="button" id="poolDetailsToggle" aria-expanded="false" aria-controls="poolDetails">Detay <span aria-hidden="true">▾</span></button>
                 <div class="pool-details" id="poolDetails" role="group" aria-label="Akor önizlemeleri" hidden></div>
             </div>
+            <div class="settings-preferences">
+                <button type="button" id="themeToggle" aria-label="Karanlık mod" title="Karanlık mod" aria-pressed="false">☾</button>
+                <button type="button" id="languageToggle" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
+                <label><input type="checkbox" id="accent" checked /> İlk vuruşu vurgula</label>
+            </div>
           </div>
-          <button type="button" class="header-toggle" id="headerToggle" aria-expanded="true" aria-controls="headerContent">
+          <button type="button" id="headerToggle" aria-expanded="true" aria-controls="headerContent">
               <span id="headerToggleLabel">Ayarları küçült</span>
               <svg class="header-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         </header>
-        <main id="main">
+        <div class="dock-card">
           <div class="session-unit">
-            <div class="session">
-                <div class="session-progress">
-                    <span class="timer" id="timer">01:00</span>
-                    <div class="progress"><div id="progress"></div></div>
-                </div>
-                <div class="session-options">
-                    <div>
-                        <div class="session-chords" id="countdown" role="status"></div>
-                        <span class="session-hint">Başlatınca rastgele akorlar seçilir.</span>
-                    </div>
-                    <label><input type="checkbox" id="accent" checked /> İlk vuruşu vurgula</label>
-                </div>
-            </div>
+            <div class="player-row">
+            <span class="timer" id="timer">01:00</span>
             <div class="session-controls" role="group" aria-label="Oynatma kontrolleri">
-                <button class="primary" id="start" aria-label="Başlat" title="Başlat">▶</button>
-                <button id="pause" disabled aria-label="Duraklat" title="Duraklat">⏸</button>
-                <button id="stop" disabled aria-label="Durdur" title="Durdur">■</button>
-                <input id="volume" type="range" min="0" max="100" value="60" aria-label="Ses yüksekliği" title="Ses yüksekliği" />
+                <button class="primary" id="start" aria-label="Başlat" title="Başlat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>
+                </button>
+                <button id="pause" disabled aria-label="Duraklat" title="Duraklat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="resume-icon" d="M6 3v18l15-9z"/></svg>
+                </button>
+                <button id="stop" disabled aria-label="Durdur" title="Durdur">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                </button>
+                <button type="button" id="repeat" disabled aria-label="Aynı akorlarla tekrar" title="Aynı akorlarla tekrar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="volume-control">
+                    <button type="button" id="volumeToggle" aria-expanded="false" aria-controls="volumePanel" aria-label="Ses yüksekliği">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 9q3 3 0 6m3-9q6 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                    <div id="volumePanel"><input id="volume" type="range" min="0" max="100" value="60" aria-label="Ses yüksekliği" title="Ses yüksekliği" /></div>
+                </div>
             </div>
-          </div>
-            <div class="cards" id="sequence"></div>
-            <div id="message" role="status"></div>
             <button type="button" class="catalog-cue" id="catalogCue" aria-label="Tüm akorları göster" aria-controls="catalog">
                 <span class="catalog-cue-label">Tüm Akorlar</span>
                 <svg class="catalog-brace" aria-hidden="true" width="84" height="20" viewBox="0 0 84 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3c0 5 5 6 10 6h19c6 0 9 2 11 6 2-4 5-6 11-6h19c5 0 10-1 10-6M37 14l5 5 5-5"/></svg>
                 <svg class="catalog-mini" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progress"></div></div>
+        <main id="main">
+            <div class="cards" id="sequence"></div>
+            <p class="practice-hint" id="practiceHint">Rastgele kart seçmek için oynatın</p>
+            <div id="message" role="status"></div>
         </main>
         <footer class="catalog" id="catalog" aria-labelledby="catalogTitle">
             <h2 id="catalogTitle" tabindex="-1">Tüm Akorlar</h2>
@@ -852,6 +822,20 @@
         </dialog>
         <script>
             const $ = (id) => document.getElementById(id);
+            function preference(key, value) {
+                try {
+                    if (value === undefined) return localStorage.getItem(key);
+                    localStorage.setItem(key, value);
+                } catch { /* Preferences also work without storage. */ }
+            }
+            let english = preference("akor-language") === "en";
+            const tr = (turkish, translation) => english ? translation : turkish;
+            const pickerSync = [];
+            let statusMessage = () => "";
+            function showMessage(message) {
+                statusMessage = message;
+                $("message").textContent = message();
+            }
             const chords = {
                 C: [
                     [-1, 3, 2, 0, 1, 0],
@@ -967,18 +951,27 @@
             }
             for (let i = 2; i <= 14; i++)
                 $("count").add(new Option(i, i, i === 4, i === 4));
+            function arrangeCards() {
+                const count = seq.length || +$("count").value;
+                let columns = 2;
+                if (innerWidth > 550) {
+                    if (innerHeight < 480 || count <= 3) columns = Math.min(count, 4);
+                    else columns = Math.min(4, Math.ceil(count / 2));
+                }
+                $("sequence").style.setProperty("--cols", columns);
+                $("sequence").style.setProperty("--rows", Math.ceil(count / columns));
+            }
+            window.addEventListener("resize", arrangeCards);
             function cards() {
+                $("practiceHint").hidden = seq.length > 0;
                 let list = seq.length
                     ? seq
                     : Array(+$("count").value).fill(null);
-                $("sequence").style.setProperty(
-                    "--cols",
-                    Math.min(list.length, 4),
-                );
+                arrangeCards();
                 $("sequence").innerHTML = list
                     .map(
                         (n, i) =>
-                            `<article class="chord"><span class="slot">${i + 1}</span><h2>${n || "—"}</h2>${n ? diagram(n) : ""}</article>`,
+                            `<article class="chord"><span class="slot">${i + 1}</span><h2>${n || "—"}</h2>${n ? diagram(n) : '<div class="placeholder"></div>'}</article>`,
                     )
                     .join("");
                 highlight();
@@ -1004,11 +997,13 @@
                 ])
                     $(k).disabled = state !== "idle";
                 $("pause").disabled = !["playing", "paused"].includes(state);
-                const pauseLabel = state === "paused" ? "Devam et" : "Duraklat";
-                $("pause").textContent = state === "paused" ? "▶" : "⏸";
+                const pauseLabel = state === "paused" ? tr("Devam et", "Resume") : tr("Duraklat", "Pause");
+                $("pause").classList.toggle("paused", state === "paused");
+                $("timer").toggleAttribute("data-countdown", state === "countdown");
                 $("pause").setAttribute("aria-label", pauseLabel);
                 $("pause").title = pauseLabel;
                 $("stop").disabled = state === "idle";
+                $("repeat").disabled = state !== "idle" || seq.length === 0;
                 pool();
             }
             function sound(ac = false) {
@@ -1036,6 +1031,11 @@
                 clearTimeout(handle);
                 clearInterval(ui);
             }
+            function setProgress(percent) {
+                const width = percent + "%";
+                $("progress").style.width = width;
+                $("playerDock").style.setProperty("--remaining", percent === 100 ? "102%" : percent === 0 ? "-2%" : width);
+            }
             function update() {
                 let e =
                     elapsed +
@@ -1043,8 +1043,7 @@
                         ? (performance.now() - started) / 1000
                         : 0);
                 $("timer").textContent = format(total ? total - e : e);
-                $("progress").style.width =
-                    (total ? Math.max(0, 100 * (1 - e / total)) : 100) + "%";
+                setProgress(total ? Math.max(0, 100 * (1 - e / total)) : 100);
                 if (total && e >= total) finish(true);
             }
             function tick() {
@@ -1066,27 +1065,26 @@
                 index = -1;
                 highlight();
                 lock();
-                $("countdown").textContent = "";
                 $("timer").textContent = format(
                     done ? 0 : +$("duration").value,
                 );
-                $("progress").style.width = done ? "0%" : "100%";
+                setProgress(done ? 0 : 100);
             }
-            $("start").onclick = () => {
+            function startSession(reuseSequence) {
+                if (state !== "idle" || (reuseSequence && !seq.length)) return;
                 let n = +$("count").value,
                     b = +$("bpm").value;
                 if (!Number.isFinite(b) || b < 30 || b > 240) {
                     setHeaderCollapsed(false);
-                    $("message").textContent = "BPM 30–240 arasında olmalı.";
+                    showMessage(() => tr("BPM 30–240 arasında olmalı.", "BPM must be between 30 and 240."));
                     return;
                 }
-                if (enabled.size < n) {
+                if (!reuseSequence && enabled.size < n) {
                     setHeaderCollapsed(false);
-                    $("message").textContent = "En az " + n + " akor seç.";
+                    showMessage(() => tr(`En az ${n} akor seç.`, `Select at least ${n} chords.`));
                     return;
                 }
-                $("message").textContent = "";
-                $("catalogCue").setAttribute("data-compact", "");
+                showMessage(() => "");
                 try {
                     ctx =
                         ctx ||
@@ -1094,17 +1092,19 @@
                             window.AudioContext || window.webkitAudioContext
                         )();
                     ctx.resume().catch(() => {
-                        $("message").textContent = "Ses başlatılamadı.";
+                            showMessage(() => tr("Ses başlatılamadı.", "Could not start audio."));
                     });
                 } catch {
-                    $("message").textContent = "Ses desteği bulunamadı.";
+                    showMessage(() => tr("Ses desteği bulunamadı.", "Audio is not supported."));
                 }
-                let a = [...enabled];
-                for (let i = a.length - 1; i > 0; i--) {
-                    let j = Math.floor(Math.random() * (i + 1));
-                    [a[i], a[j]] = [a[j], a[i]];
+                if (!reuseSequence) {
+                    let a = [...enabled];
+                    for (let i = a.length - 1; i > 0; i--) {
+                        let j = Math.floor(Math.random() * (i + 1));
+                        [a[i], a[j]] = [a[j], a[i]];
+                    }
+                    seq = a.slice(0, n);
                 }
-                seq = a.slice(0, n);
                 state = "countdown";
                 index = -1;
                 elapsed = 0;
@@ -1114,11 +1114,10 @@
                 lock();
                 cards();
                 $("timer").textContent = format(total);
-                $("progress").style.width = "100%";
+                setProgress(100);
                 let c = 5;
                 function countdown() {
                     if (c === 0) {
-                        $("countdown").textContent = "";
                         state = "playing";
                         started = deadline = performance.now();
                         lock();
@@ -1126,13 +1125,15 @@
                         ui = setInterval(update, 60);
                         return;
                     }
-                    $("countdown").textContent = "Başlıyor: " + c;
+                    $("timer").textContent = c;
                     sound();
                     c--;
                     handle = setTimeout(countdown, 1000);
                 }
                 countdown();
-            };
+            }
+            $("start").onclick = () => startSession(false);
+            $("repeat").onclick = () => startSession(true);
             $("pause").onclick = () => {
                 if (state === "playing") {
                     elapsed += (performance.now() - started) / 1000;
@@ -1154,6 +1155,7 @@
                 seq = [];
                 index = -1;
                 cards();
+                lock();
             };
             function stepBpm(direction) {
                 const bpm = $("bpm");
@@ -1187,7 +1189,7 @@
             }
             $("duration").onchange = () => {
                 $("timer").textContent = format(+$("duration").value);
-                $("progress").style.width = "100%";
+                setProgress(100);
             };
             $("poolDetailsToggle").onclick = () => showPoolDetails($("poolDetails").hidden);
             let openPicker;
@@ -1237,7 +1239,11 @@
                     trigger.textContent = text + " ▾";
                     trigger.setAttribute("aria-label", label.textContent + ": " + text);
                     trigger.disabled = select.disabled;
-                    options.forEach((button, i) => button.setAttribute("aria-pressed", i === select.selectedIndex));
+                    panel.setAttribute("aria-label", label.textContent);
+                    options.forEach((button, i) => {
+                        button.textContent = select.options[i].text;
+                        button.setAttribute("aria-pressed", i === select.selectedIndex);
+                    });
                 }
                 trigger.onclick = () => {
                     if (!panel.hidden) return closePicker(true);
@@ -1251,33 +1257,64 @@
                 select.hidden = true;
                 select.after(picker);
                 picker.append(trigger, panel);
+                pickerSync.push(sync);
                 sync();
             }
             document.addEventListener("click", (event) => {
                 if (openPicker && !openPicker.trigger.parentElement.contains(event.target)) closePicker();
             });
             function setHeaderCollapsed(collapsed) {
+                const dock = $("playerDock");
+                const catalog = $("catalog");
+                const previousDockTop = dock.getBoundingClientRect().top;
+                const previousCatalog = catalog.getBoundingClientRect();
+                const keepCatalogVisible = !collapsed && $("headerContent").hidden &&
+                    previousCatalog.bottom > 0 && previousCatalog.top < previousDockTop;
                 closePicker();
                 showPoolDetails(false);
                 $("headerContent").hidden = collapsed;
                 $("bar").toggleAttribute("data-collapsed", collapsed);
                 $("headerToggle").setAttribute("aria-expanded", !collapsed);
-                $("headerToggleLabel").textContent = collapsed ? "Ayarları aç" : "Ayarları küçült";
+                updateSettingsLabel();
+                if (keepCatalogVisible) {
+                    syncDockHeight();
+                    const dockTop = dock.getBoundingClientRect().top;
+                    const catalogBottom = catalog.getBoundingClientRect().bottom;
+                    // Preserve the visible portion without jumping past a tall catalog.
+                    const covered = Math.min(catalogBottom - dockTop, previousDockTop - dockTop);
+                    if (covered > 0) window.scrollBy({ top: Math.ceil(covered), behavior: "instant" });
+                }
             }
+            const volumeToggle = $("volumeToggle");
+            function closeVolume() { volumeToggle.setAttribute("aria-expanded", "false"); }
+            volumeToggle.onclick = () => {
+                const opening = volumeToggle.getAttribute("aria-expanded") !== "true";
+                volumeToggle.setAttribute("aria-expanded", opening);
+                if (opening) $("volume").focus({ preventScroll: true });
+            };
+            document.addEventListener("click", event => {
+                if (!event.target.closest(".volume-control")) closeVolume();
+            });
+            matchMedia("(max-width: 560px)").addEventListener("change", closeVolume);
             $("headerToggle").onclick = () => setHeaderCollapsed(!$("headerContent").hidden);
+            $("bar").addEventListener("click", (event) => {
+                if ($("headerContent").hidden || event.target.closest("button, input, select, label, .setting-options, .pool-details")) return;
+                setHeaderCollapsed(true);
+            });
             document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && volumeToggle.getAttribute("aria-expanded") === "true") {
+                    closeVolume();
+                    return volumeToggle.focus();
+                }
                 if (e.key === "Escape" && openPicker) return closePicker(true);
                 if (e.key !== "Escape" || $("poolDetails").hidden) return;
                 if ($("poolDetails").contains(document.activeElement)) $("poolDetailsToggle").focus();
                 showPoolDetails(false);
             });
-            new ResizeObserver(() => {
-                const height = $("bar").offsetHeight;
-                $("main").style.paddingTop = height + 15 + "px";
-                $("bar").style.setProperty("--bar-height", height + "px");
-                $("main").style.setProperty("--bar-height", height + "px");
-                $("catalog").style.setProperty("--bar-height", height + "px");
-            }).observe($("bar"));
+            function syncDockHeight() {
+                document.body.style.setProperty("--dock-height", $("playerDock").offsetHeight + "px");
+            }
+            new ResizeObserver(syncDockHeight).observe($("playerDock"));
             $("catalogGrid").innerHTML = names.map(name =>
                 `<button type="button" class="chord" data-chord="${name}" aria-label="${name} akorunu büyüt" aria-haspopup="dialog"><strong>${name}</strong>${diagram(name)}</button>`,
             ).join("");
@@ -1301,6 +1338,79 @@
                 ($("catalogCue").hidden ? $("headerToggle") : $("catalogCue")).focus({ preventScroll: true });
                 window.scrollTo({ top: 0, behavior: scrollBehavior() });
             };
+            function updateSettingsLabel() {
+                $("headerToggleLabel").textContent = $("headerContent").hidden
+                    ? tr("Ayarları aç", "Open settings") : tr("Ayarları küçült", "Collapse settings");
+            }
+            const localizedText = [
+                ["#practiceHint", "Press Play to pick random cards"],
+                ['label[for="divisionTrigger"]', "Note"], ['label[for="countTrigger"]', "Chords / round"],
+                ['label[for="durationTrigger"]', "Duration"], ["#poolLabel", "Chord pool"],
+                ["#poolDetailsToggle", "Details", true],
+                [".settings-preferences label", "Accent the first beat", true],
+                [".catalog-cue-label, #catalogTitle", "All Chords"], ["#catalogBack", "↑ Back to practice"],
+                ["#catalogPreview p", "Tap anywhere to close"],
+            ].flatMap(([selector, translated, preserveChildren]) => [...document.querySelectorAll(selector)].map(element => {
+                const target = preserveChildren ? [...element.childNodes].find(node => node.nodeType === 3 && node.textContent.trim()) : element;
+                return [target, target.textContent, preserveChildren ? ` ${translated} ` : translated];
+            }));
+            for (const [id, translations] of [["division", ["Whole", "Half", "Quarter", "Eighth"]],
+                ["duration", ["30 sec", "1 min", "2 min", "3 min", "5 min", "10 min", "Unlimited"]]]) {
+                [...$(id).options].forEach((option, i) => localizedText.push([option, option.text, translations[i]]));
+            }
+            const localizedLabels = [
+                ["#bpmDown", "Decrease BPM"], ["#bpmUp", "Increase BPM"], ["#poolDetails", "Chord previews"],
+                [".session-controls", "Playback controls"], ["#start", "Start"], ["#stop", "Stop"],
+                ["#repeat", "Repeat same chords"],
+                ["#volumeToggle", "Volume"],
+                ["#volume", "Volume"], ["#catalogCue", "Show all chords"],
+            ].map(([selector, translated]) => {
+                const element = document.querySelector(selector);
+                return [element, element.getAttribute("aria-label"), translated];
+            });
+            let dark = preference("akor-theme") === "dark";
+            function applyTheme() {
+                document.documentElement.dataset.theme = dark ? "dark" : "light";
+                const button = $("themeToggle");
+                button.textContent = dark ? "☀" : "☾";
+                button.setAttribute("aria-pressed", dark);
+                button.title = tr("Karanlık mod", "Dark mode");
+                button.setAttribute("aria-label", button.title);
+            }
+            function applyLanguage() {
+                document.documentElement.lang = english ? "en" : "tr";
+                document.title = tr("Akor Akışı", "Chord Flow");
+                for (const [target, turkish, translated] of localizedText) target.textContent = tr(turkish, translated);
+                for (const [element, turkish, translated] of localizedLabels) {
+                    element.setAttribute("aria-label", tr(turkish, translated));
+                    if (element.hasAttribute("title")) element.title = tr(turkish, translated);
+                }
+                const button = $("languageToggle");
+                button.textContent = english ? "TR" : "EN";
+                button.lang = english ? "tr" : "en";
+                button.title = english ? "Türkçeye geç" : "Switch to English";
+                button.setAttribute("aria-label", button.title);
+                for (const card of $("catalogGrid").children) {
+                    const name = card.dataset.chord;
+                    card.setAttribute("aria-label", tr(`${name} akorunu büyüt`, `Enlarge ${name} chord`));
+                }
+                updateSettingsLabel();
+                pickerSync.forEach(sync => sync());
+                showMessage(statusMessage);
+                applyTheme();
+                lock();
+            }
+            $("themeToggle").onclick = () => {
+                dark = !dark;
+                preference("akor-theme", dark ? "dark" : "light");
+                applyTheme();
+            };
+            $("languageToggle").onclick = () => {
+                english = !english;
+                preference("akor-language", english ? "en" : "tr");
+                applyLanguage();
+            };
+            applyLanguage();
             pool();
             cards();
         </script>
