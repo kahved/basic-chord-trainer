@@ -828,7 +828,10 @@
                     localStorage.setItem(key, value);
                 } catch { /* Preferences also work without storage. */ }
             }
-            let english = preference("akor-language") === "en";
+            const savedLanguage = preference("akor-language");
+            let english = savedLanguage === "en" || savedLanguage === "tr"
+                ? savedLanguage === "en"
+                : !/^tr(?:-|$)/i.test(navigator.language);
             const tr = (turkish, translation) => english ? translation : turkish;
             const pickerSync = [];
             let statusMessage = () => "";
@@ -890,9 +893,12 @@
                 interval = 750,
                 total = 60,
                 remaining = 0;
+            function diagramLabel(name) {
+                return tr(`${name} gitar akoru`, `${name} guitar chord`);
+            }
             function diagram(name) {
                 const [frets, fingers, base = 1, barre] = chords[name];
-                let s = `<svg viewBox="0 0 150 154" role="img" aria-label="${name} gitar akoru">`;
+                let s = `<svg viewBox="0 0 150 154" role="img" data-diagram="${name}" aria-label="${diagramLabel(name)}">`;
                 let x = (i) => 25 + i * 20,
                     y = (f) => 34 + (f - base + 0.5) * 22;
                 for (let i = 0; i < 6; i++)
@@ -1396,6 +1402,9 @@
                 }
                 updateSettingsLabel();
                 pickerSync.forEach(sync => sync());
+                for (const svg of document.querySelectorAll("svg[data-diagram]")) {
+                    svg.setAttribute("aria-label", diagramLabel(svg.dataset.diagram));
+                }
                 showMessage(statusMessage);
                 applyTheme();
                 lock();
