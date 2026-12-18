@@ -1,55 +1,62 @@
-# Akor Akışı
+# 🎸 Chord Flow
 
-**Gitar akorları arasında ritmi kaybetmeden geçiş yapmayı çalış.** Akorlarını seç, tempoyu ayarla ve metronomla birlikte ekranda vurgulanan kartı takip et. Zorlandığın geçişleri aynı sırayla tekrarla ya da yeni bir diziyle kendini dene.
+**English** · [Türkçe](README.tr.md)
 
-![Masaüstünde G, A, Bm ve Fm akorlarının diyagramları, vurgulanan akor ve alttaki oynatma kontrolleri](docs/images/pratik.png)
+**Practice changing guitar chords without losing the beat.** Choose your chords, set a tempo and play the highlighted card on each click. Repeat a tricky sequence or shuffle the chords for a new challenge.
 
-## İlk egzersiz: Bir dakikada iki akor
+![Desktop practice view with four chord diagrams, the current chord highlighted and playback controls below](docs/images/en/practice.png)
 
-Projeyi indir ve [index.html](index.html) dosyasını tarayıcında aç. Kurulum, internet bağlantısı veya sunucu gerekmez.
+## Features
 
-1. **Akor Havuzu** bölümünde yalnızca **Em** ve **Am** seçili kalsın. **Akor / tur** değerini **2** yap.
-2. Tempoyu **60 BPM**, notayı **Yarım**, süreyi **1 dk** olarak ayarla. Böylece her akor için iki saniyen olur.
-3. **Başlat** düğmesine bas. Geri sayım bittiğinde vurgulanan akoru çal. Her metronom sesinde diğer akora geç.
-4. Bir dakika sonunda **Tekrar** düğmesiyle aynı sırayı yeniden çal. Geçişler temiz geliyorsa tempoyu 5 BPM artır.
+- Build a pool of up to 14 chords and practice randomized sequences.
+- Follow the built-in metronome and replay the same sequence until the transitions feel smooth.
+- Practice offline on a phone or computer. No installation or account required.
 
-## Telefonda pratik
+Chord Flow opens in Turkish if your browser’s primary language is Turkish. Otherwise, it opens in English. Use **TR** or **EN** in settings to override that choice on future visits.
+
+## First exercise: two chords in one minute
+
+Download and extract the project, then open [index.html](index.html) in your browser. No server or internet connection is needed.
+
+1. In **Chord pool**, leave only **Em** and **Am** selected. Set **Chords / round** to **2**.
+2. Set the tempo to **60 BPM**, **Note** to **Half** and **Duration** to **1 min**. You’ll have two seconds per chord.
+3. Press **Start**. After the countdown, play the highlighted chord. Switch chords on each click.
+4. When the minute ends, press **Repeat** to play the same sequence again. If both chords ring out clearly, increase the tempo by 5 BPM.
+
+## Practice on your phone
 
 <table>
+  <tr><th>Choose your chords and tempo</th><th>Collapse settings and play</th></tr>
   <tr>
-    <th>Akorları ve tempoyu seç</th>
-    <th>Ayarları küçült ve çal</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/ayarlar.png" width="300" alt="Açık temada mobil tempo, nota, süre ve akor havuzu ayarları"></td>
-    <td align="center"><img src="docs/images/gece.png" width="300" alt="Karanlık temada dört akorla devam eden mobil pratik"></td>
+    <td align="center"><img src="docs/images/en/settings.png" width="300" alt="Mobile practice settings in light mode with tempo, note, duration and chord pool controls"></td>
+    <td align="center"><img src="docs/images/en/dark-mode.png" width="300" alt="Four-chord practice session in dark mode on a phone"></td>
   </tr>
 </table>
 
-Telefon ekranında ses düzeyini değiştirmek için **hoparlör simgesine** dokun. Ayarlar panelinden açık ve karanlık tema ya da Türkçe ve İngilizce arasında geçiş yapabilirsin.
+Tap the **speaker** to adjust the volume. Open settings to switch between light and dark themes or change the interface language.
 
-## Kendi egzersizini oluştur
+## Customize your session
 
-| Ayar | Nasıl çalışır? |
+| Setting | How it works |
 | --- | --- |
-| **BPM** | Tempoyu 30–240 arasında ayarlarsın. |
-| **Nota** | Metronom sesiyle akor değişimi aynı anda gerçekleşir. 60 BPM’de tam nota 4 saniye, yarım 2 saniye, çeyrek 1 saniye, sekizlik yarım saniye sürer. |
-| **Akor / tur** | Havuzdan 2–14 farklı akor rastgele seçilir. Dizi, oturum boyunca aynı sırayla döner. |
-| **İlk vuruşu vurgula** | Her turun başında farklı bir ses duyarsın. Böylece ilk akora dönüşü ekrana bakmadan da takip edebilirsin. |
-| **Süre** | 30 saniye, 1, 2, 3, 5 veya 10 dakika seçebilir ya da sınırsız çalışabilirsin. |
+| **BPM** | Choose a tempo from 30 to 240 beats per minute. |
+| **Note** | Each click marks a chord change. At 60 BPM, a whole note lasts 4 seconds, a half note 2 seconds, a quarter note 1 second and an eighth note half a second. |
+| **Chords / round** | Choose 2–14 distinct chords per round. The app draws them from your pool at random and loops that order throughout the session. |
+| **Accent the first beat** | A distinct click marks the start of each round so you can hear when the sequence repeats. |
+| **Duration** | Practice for 30 seconds, 1, 2, 3, 5 or 10 minutes, or choose Unlimited. |
 
-**Başlat** havuzdan yeni bir sıra oluşturur. **Duraklat** kaldığın yerden devam etmeni sağlar. **Durdur** ile oturumu sonlandırdıktan veya süre dolduktan sonra **Tekrar** son diziyi korur.
+**Start** draws a new sequence. **Pause** lets you resume where you left off. After you press **Stop** or the timer runs out, **Repeat** reuses the last sequence.
 
-## Akor kataloğu
+## Chord catalog
 
-Bir akorun basılışını hatırlamıyorsan oturum başlamadan önce **Tüm Akorlar** bölümünü aç. Diyagramı büyütmek için karta, kapatmak için ekrana dokun.
+Before starting a session, open **All Chords** to check a fingering. Tap a card to enlarge its diagram and tap again to close it.
 
-| Majör | C | D | E | F | G | A | B |
+| Major | C | D | E | F | G | A | B |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Minör** | Cm | Dm | Em | Fm | Gm | Am | Bm |
+| **Minor** | Cm | Dm | Em | Fm | Gm | Am | Bm |
 
-## Teknik yapı
+## Technical notes
 
-Uygulamanın HTML, CSS ve JavaScript kodu tek bir `index.html` dosyasındadır. Akor diyagramları SVG ile çizilir, metronom sesi Web Audio API ile üretilir. Tema ve dil tercihleri tarayıcı izin verdiğinde yerel olarak saklanır.
+The HTML, CSS and JavaScript live in a single `index.html` file. Chord diagrams use SVG and the metronome uses the Web Audio API. The browser stores manual language and theme preferences locally when storage is available.
 
-GitHub Pages üzerinden yayımlamak için kaynak olarak `main` dalının kök dizinini (`/`) seç. Derleme adımı gerekmez. `docs/images/` yalnızca bu README’deki ekran görüntülerini içerir.
+To deploy with GitHub Pages, publish from the root (`/`) of the `main` branch. No build step is required. The `docs/images/` directory contains only documentation screenshots.
