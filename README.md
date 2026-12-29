@@ -2,7 +2,7 @@
 
 **English** · [Türkçe](README.tr.md)
 
-**Practice changing guitar chords without losing the beat.** Choose your chords, set a tempo and play the highlighted card on each click. Repeat a tricky sequence or shuffle the chords for a new challenge.
+**Practice changing guitar chords without losing the beat.** Choose your chords, set a tempo and follow the highlighted card while the metronome keeps time. Repeat a tricky sequence or shuffle the chords for a new challenge.
 
 ![Desktop practice view with four chord diagrams, the current chord highlighted and playback controls below](docs/images/en/practice.png)
 
@@ -20,7 +20,7 @@ Download and extract the project, then open [index.html](index.html) in your bro
 
 1. In **Chord pool**, leave only **Em** and **Am** selected. Set **Chords / round** to **2**.
 2. Set the tempo to **60 BPM**, **Note** to **Half** and **Duration** to **1 min**. You’ll have two seconds per chord.
-3. Press **Start**. After the countdown, play the highlighted chord. Switch chords on each click.
+3. Press **Start**. After the countdown, play the highlighted chord. The metronome clicks once per second. Play each chord for two beats and switch when the next card lights up.
 4. When the minute ends, press **Repeat** to play the same sequence again. If both chords ring out clearly, increase the tempo by 5 BPM.
 
 ## Practice on your phone
@@ -40,9 +40,10 @@ Tap the **speaker** to adjust the volume. Open settings to switch between light 
 | Setting | How it works |
 | --- | --- |
 | **BPM** | Choose a tempo from 30 to 240 beats per minute. |
-| **Note** | Each click marks a chord change. At 60 BPM, a whole note lasts 4 seconds, a half note 2 seconds, a quarter note 1 second and an eighth note half a second. |
+| **Note** | Set how long to play each chord. The metronome clicks on every beat at the selected BPM. At 60 BPM, a whole note lasts 4 seconds, a half note 2 seconds, a quarter note 1 second and an eighth note half a second. |
 | **Chords / round** | Choose 2–14 distinct chords per round. The app draws them from your pool at random and loops that order throughout the session. |
-| **Accent the first beat** | A distinct click marks the start of each round so you can hear when the sequence repeats. |
+| **Accent the first beat** | A higher click sounds when the first chord of a round lands on a metronome beat. |
+| **Accent chord changes** | A distinct click marks chord changes, including those between beats. If both accents coincide, the first-beat accent plays. |
 | **Duration** | Practice for 30 seconds, 1, 2, 3, 5 or 10 minutes, or choose Unlimited. |
 
 **Start** draws a new sequence. **Pause** lets you resume where you left off. After you press **Stop** or the timer runs out, **Repeat** reuses the last sequence.

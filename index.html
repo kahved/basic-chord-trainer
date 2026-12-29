@@ -394,18 +394,23 @@
                     grid-template-columns: minmax(0, 1fr) auto;
                     gap: 4px;
                 }
-                .pool-label { grid-column: 1 / -1; }
-                #poolDetailsToggle { grid-column: 2; }
+                .pool-label { grid-column: 1; grid-row: 1; }
+                #poolDetailsToggle { grid-column: 2; grid-row: 1; }
                 .pool-preview {
-                    gap: 1px;
+                    grid-column: 1 / -1;
+                    gap: 4px;
+                    padding-block: 0;
                 }
                 .pool-preview .note {
-                    font-size: clamp(8px, 2.5vw, 12px);
-                    border-radius: 3px;
+                    min-height: 40px;
+                    aspect-ratio: auto;
+                    border-radius: 7px;
                 }
                 #poolDetailsToggle {
-                    padding-inline: 4px;
-                    font-size: 12px;
+                    padding-inline: 10px;
+                }
+                .pool-details {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
                 }
             }
             @media (max-width: 550px) {
@@ -502,18 +507,16 @@
             @media (max-width: 620px) {
                 .bar-settings {
                     display: grid;
-                    grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
-                    gap: 4px;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 8px 12px;
                     width: 100%;
-                    max-width: 430px;
-                    justify-self: center;
                 }
                 .bar-settings .field {
                     min-width: 0;
                 }
                 .bar-settings .field label {
-                    font-size: 11px;
-                    white-space: nowrap;
+                    font-size: 12px;
+                    text-align: start;
                 }
                 .bar-settings select {
                     width: 100%;
@@ -523,8 +526,8 @@
                 }
                 .bar-settings .bpm-stepper {
                     display: grid;
-                    grid-template-columns: minmax(0, 26px) minmax(0, 1fr) minmax(0, 26px);
-                    gap: 2px;
+                    grid-template-columns: 44px minmax(0, 1fr) 44px;
+                    gap: 4px;
                 }
                 .bar-settings .bpm-stepper button,
                 .bar-settings .bpm-stepper #bpm {
@@ -535,7 +538,6 @@
                 .bar-pool .pool-preview {
                     grid-template-columns: repeat(7, minmax(0, 1fr));
                     gap: 3px;
-                    max-width: 285px;
                 }
                 .bar-pool .pool-preview .note {
                     font-size: 12px;
@@ -616,7 +618,38 @@
             .player-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; padding-block: 4px; }
             .player-row .catalog-cue { justify-self: end; margin: 0; padding: 4px; min-height: 40px; font-size: 12px; }
             .player-row .catalog-brace { width: 42px; height: 12px; }
+            @media (max-width: 620px) {
+                .bar-settings .setting-trigger { font-size: 14px; }
+                .settings-preferences label { min-height: 40px; }
+                .settings-preferences button { min-width: 40px; min-height: 40px; }
+                #headerToggle {
+                    display: flex;
+                    justify-content: center;
+                    gap: 8px;
+                    height: 44px;
+                }
+                #headerToggle .header-chevron { translate: none; }
+                #message:empty { display: none; }
+                .practice-hint { animation: none; }
+            }
+            @media (max-width: 900px) and (max-height: 600px) {
+                .header-content:not([hidden]) {
+                    max-height: 55dvh;
+                    overflow: auto;
+                    overscroll-behavior: contain;
+                }
+                .setting-options, .pool-details { position: static; }
+                .pool-details { grid-column: 1 / -1; }
+                .bar-pool {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto;
+                }
+                .pool-label { grid-column: 1; grid-row: 1; }
+                #poolDetailsToggle { grid-column: 2; grid-row: 1; }
+                .pool-preview { grid-column: 1 / -1; }
+            }
             @media (max-width: 560px) {
+                .session-controls { --size: clamp(38px, calc(15vw - 10px), 44px); }
                 #volumeToggle { display: grid; }
                 #volumePanel {
                     display: none;
@@ -658,7 +691,7 @@
             [data-theme="dark"] :is(.chord, .pool-details, .setting-options, .catalog-preview, button, select, input[type="number"]) {
                 background: #1d293c; color: #e5edf9; border-color: #455571;
             }
-            [data-theme="dark"] :is(.slot, .pool-label, .catalog-cue, #message) { color: #c6d5ef; }
+            [data-theme="dark"] :is(.field label, .slot, .pool-label, .catalog-cue, #message) { color: #c6d5ef; }
             [data-theme="dark"] :is(.chord.active, .primary, .setting-options button[aria-pressed="true"]) { background: #274c85; color: #fff; border-color: #82aaff; }
             [data-theme="dark"] .chord.off, [data-theme="dark"] .note.off { opacity: .55; }
             [data-theme="dark"] :is(.chord, .catalog-preview) svg { filter: invert(1) hue-rotate(180deg); }
@@ -723,7 +756,7 @@
                         type="number"
                         min="30"
                         max="240"
-                        value="80"
+                        value="60"
                     />
                     <button type="button" id="bpmUp" aria-label="BPM artır" title="BPM artır">›</button>
                     </div>
@@ -763,7 +796,8 @@
             <div class="settings-preferences">
                 <button type="button" id="themeToggle" aria-label="Karanlık mod" title="Karanlık mod" aria-pressed="false">☾</button>
                 <button type="button" id="languageToggle" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
-                <label><input type="checkbox" id="accent" checked /> İlk vuruşu vurgula</label>
+                <label for="accent"><input type="checkbox" id="accent" checked /> İlk vuruşu vurgula</label>
+                <label for="accentChordChanges"><input type="checkbox" id="accentChordChanges" /> Akor değişimini vurgula</label>
             </div>
           </div>
           <button type="button" id="headerToggle" aria-expanded="true" aria-controls="headerContent">
@@ -890,7 +924,10 @@
                 deadline,
                 started,
                 elapsed = 0,
-                interval = 750,
+                interval,
+                tickIndex,
+                ticksPerBeat,
+                ticksPerChord,
                 total = 60,
                 remaining = 0;
             function diagramLabel(name) {
@@ -986,6 +1023,17 @@
                 [...$("sequence").children].forEach((c, i) =>
                     c.classList.toggle("active", i === index),
                 );
+                if (state !== "playing" || !matchMedia("(max-width: 620px)").matches) return;
+
+                const active = $("sequence").children[index];
+                if (!active) return;
+                const card = active.getBoundingClientRect();
+                const visibleBottom = $("playerDock").getBoundingClientRect().top - 8;
+                if (card.top < 8 || card.bottom > visibleBottom) {
+                    const offset = card.top < 8 || card.height > visibleBottom - 8
+                        ? card.top - 8 : card.bottom - visibleBottom;
+                    window.scrollBy({ top: offset, behavior: "instant" });
+                }
             }
             function lock() {
                 $("catalogCue").hidden = state !== "idle";
@@ -1012,12 +1060,12 @@
                 $("repeat").disabled = state !== "idle" || seq.length === 0;
                 pool();
             }
-            function sound(ac = false) {
+            function sound(frequency = 950) {
                 if (!ctx || +$("volume").value === 0) return;
                 let o = ctx.createOscillator(),
                     g = ctx.createGain(),
                     t = ctx.currentTime;
-                o.frequency.value = ac ? 1500 : 950;
+                o.frequency.value = frequency;
                 g.gain.setValueAtTime((+$("volume").value / 100) * 0.35, t);
                 g.gain.exponentialRampToValueAtTime(0.0001, t + 0.065);
                 o.connect(g);
@@ -1056,10 +1104,22 @@
                 if (state !== "playing") return;
                 update();
                 if (state !== "playing") return;
-                index = (index + 1) % seq.length;
-                sound(index === 0 && $("accent").checked);
-                highlight();
-                deadline += interval;
+
+                const missedTicks = Math.floor(Math.max(0, performance.now() - deadline) / interval);
+                tickIndex += missedTicks;
+                const nextIndex = Math.floor(tickIndex / ticksPerChord) % seq.length;
+                if (nextIndex !== index) {
+                    index = nextIndex;
+                    highlight();
+                }
+                const beat = tickIndex % ticksPerBeat === 0;
+                const roundStart = tickIndex % (ticksPerChord * seq.length) === 0;
+                const chordChange = tickIndex > 0 && tickIndex % ticksPerChord === 0;
+                if (beat && roundStart && $("accent").checked) sound(1500);
+                else if (chordChange && $("accentChordChanges").checked) sound(1200);
+                else if (beat) sound();
+                tickIndex++;
+                deadline += (missedTicks + 1) * interval;
                 handle = setTimeout(
                     tick,
                     Math.max(0, deadline - performance.now()),
@@ -1115,13 +1175,18 @@
                 index = -1;
                 elapsed = 0;
                 total = +$("duration").value;
-                interval = (60000 / b) * +$("division").value;
+                const beatsPerChord = +$("division").value;
+                const beatsPerTick = Math.min(1, beatsPerChord);
+                interval = (60000 / b) * beatsPerTick;
+                tickIndex = 0;
+                ticksPerBeat = 1 / beatsPerTick;
+                ticksPerChord = beatsPerChord / beatsPerTick;
                 setHeaderCollapsed(true);
                 lock();
                 cards();
                 $("timer").textContent = format(total);
                 setProgress(100);
-                let c = 5;
+                let c = 4;
                 function countdown() {
                     if (c === 0) {
                         state = "playing";
@@ -1353,7 +1418,8 @@
                 ['label[for="divisionTrigger"]', "Note"], ['label[for="countTrigger"]', "Chords / round"],
                 ['label[for="durationTrigger"]', "Duration"], ["#poolLabel", "Chord pool"],
                 ["#poolDetailsToggle", "Details", true],
-                [".settings-preferences label", "Accent the first beat", true],
+                ['label[for="accent"]', "Accent the first beat", true],
+                ['label[for="accentChordChanges"]', "Accent chord changes", true],
                 [".catalog-cue-label, #catalogTitle", "All Chords"], ["#catalogBack", "↑ Back to practice"],
                 ["#catalogPreview p", "Tap anywhere to close"],
             ].flatMap(([selector, translated, preserveChildren]) => [...document.querySelectorAll(selector)].map(element => {

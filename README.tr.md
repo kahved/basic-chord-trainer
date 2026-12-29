@@ -20,7 +20,7 @@ Projeyi indir ve [index.html](index.html) dosyasını tarayıcında aç. Kurulum
 
 1. **Akor Havuzu** bölümünde yalnızca **Em** ve **Am** seçili kalsın. **Akor / tur** değerini **2** yap.
 2. Tempoyu **60 BPM**, notayı **Yarım**, süreyi **1 dk** olarak ayarla. Böylece her akor için iki saniyen olur.
-3. **Başlat** düğmesine bas. Geri sayım bittiğinde vurgulanan akoru çal. Her metronom sesinde diğer akora geç.
+3. **Başlat** düğmesine bas. Geri sayım bittiğinde vurgulanan akoru çal. Metronom her saniye tıklar. Her akoru iki vuruş boyunca çal ve vurgu diğer karta geçtiğinde akoru değiştir.
 4. Bir dakika sonunda **Tekrar** düğmesiyle aynı sırayı yeniden çal. Geçişler temiz geliyorsa tempoyu 5 BPM artır.
 
 ## Telefonda pratik
@@ -43,9 +43,10 @@ Telefon ekranında ses düzeyini değiştirmek için **hoparlör simgesine** dok
 | Ayar | Nasıl çalışır? |
 | --- | --- |
 | **BPM** | Tempoyu 30–240 arasında ayarlarsın. |
-| **Nota** | Metronom sesiyle akor değişimi aynı anda gerçekleşir. 60 BPM’de tam nota 4 saniye, yarım 2 saniye, çeyrek 1 saniye, sekizlik yarım saniye sürer. |
+| **Nota** | Her akorun ne kadar süreceğini ayarlarsın. Metronom BPM’e göre her vuruşta tıklar. 60 BPM’de tam nota 4 saniye, yarım 2 saniye, çeyrek 1 saniye, sekizlik yarım saniye sürer. |
 | **Akor / tur** | Havuzdan 2–14 farklı akor rastgele seçilir. Dizi, oturum boyunca aynı sırayla döner. |
-| **İlk vuruşu vurgula** | Her turun başında farklı bir ses duyarsın. Böylece ilk akora dönüşü ekrana bakmadan da takip edebilirsin. |
+| **İlk vuruşu vurgula** | Turun ilk akoru bir metronom vuruşuna denk geldiğinde daha tiz bir tık duyarsın. |
+| **Akor değişimini vurgula** | İki vuruş arasına denk gelenler dahil, akor değişimlerinde ayrı bir tık duyarsın. İki vurgu aynı ana denk gelirse ilk vuruşun sesi çalar. |
 | **Süre** | 30 saniye, 1, 2, 3, 5 veya 10 dakika seçebilir ya da sınırsız çalışabilirsin. |
 
 **Başlat** havuzdan yeni bir sıra oluşturur. **Duraklat** kaldığın yerden devam etmeni sağlar. **Durdur** ile oturumu sonlandırdıktan veya süre dolduktan sonra **Tekrar** son diziyi korur.
